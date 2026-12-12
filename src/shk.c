@@ -69,6 +69,7 @@ static struct monst *next_shkp(struct monst *, boolean);
 static long shop_debt(struct eshk *);
 static char *shk_owns(char *, struct obj *);
 static char *mon_owns(char *, struct obj *);
+static void remove_ushop(char);
 static void clear_unpaid_obj(struct monst *, struct obj *);
 static void clear_unpaid(struct monst *, struct obj *);
 static void clear_no_charge_obj(struct monst *, struct obj *);
@@ -227,6 +228,19 @@ next_shkp(struct monst *shkp, boolean withbill)
     return shkp;
 }
 
+/* Remove one shop room number from the hero's shop list. */
+static void
+remove_ushop(char shoproom)
+{
+    char *p = strchr(u.ushops, shoproom);
+
+    if (p) {
+        do {
+            *p = *(p + 1);
+        } while (*++p);
+    }
+}
+
 /* called in mon.c */
 void
 shkgone(struct monst *mtmp)
@@ -234,7 +248,6 @@ shkgone(struct monst *mtmp)
     struct eshk *eshk = ESHK(mtmp);
     struct mkroom *sroom = &rooms[eshk->shoproom - ROOMOFFSET];
     struct obj *otmp;
-    char *p;
     int sx, sy;
 
     /* [BUG: some of this should be done on the shop level */
@@ -257,13 +270,10 @@ shkgone(struct monst *mtmp)
 
         /* Make sure bill is set only when the
            dead shk is the resident shk. */
-        if ((p = strchr(u.ushops, eshk->shoproom)) != 0) {
+        if (strchr(u.ushops, eshk->shoproom) != 0) {
             setpaid(mtmp);
-            eshk->bill_p = (struct bill_x *)0;
-            /* remove eshk->shoproom from u.ushops */
-            do {
-                *p = *(p + 1);
-            } while (*++p);
+            eshk->bill_p = (struct bill_x *) 0;
+            remove_ushop(eshk->shoproom);
         }
     }
 }
@@ -877,7 +887,7 @@ u_entered_shop(char *enterstring)
             deserted_shop(enterstring);
         }
         Strcpy(empty_shops, u.ushops);
-        u.ushops[0] = '\0';
+        remove_ushop(*enterstring);
         return;
     }
 
@@ -890,7 +900,7 @@ u_entered_shop(char *enterstring)
             deserted_shop(enterstring);
         }
         Strcpy(empty_shops, u.ushops);
-        u.ushops[0] = '\0';
+        remove_ushop(*enterstring);
         return;
     }
     record_uevent_achievement("entered a shop", entered_a_shop);
@@ -3683,6 +3693,13 @@ add_to_billobjs(struct obj *obj)
     obj->in_use = 0;
     /* ... same for bypass by destroy_items */
     obj->bypass = 0;
+    /* bill objects are never worn; catch any path which fails to clear
+       the worn mask before the object ends up here */
+    if (obj->owornmask) {
+        impossible("add_to_billobjs: worn obj (%d: 0x%08lx)", obj->otyp,
+                   obj->owornmask);
+        obj->owornmask = 0L;
+    }
 }
 
 /* recursive billing of objects within containers. */
@@ -3721,7 +3738,7 @@ shk_names_obj(
     char *obj_name, fmtbuf[BUFSZ];
     boolean was_unknown = !obj->dknown;
 
-    obj->dknown = TRUE;
+    observe_object(obj);
     /* Use real name for ordinary weapons/armor, and spell-less
      * scrolls/books (that is, blank and mail), but only if the
      * object is within the shk's area of interest/expertise.
@@ -3971,6 +3988,7 @@ sub_one_frombill(struct obj *obj, struct monst *shkp)
             otmp->oextra = (struct oextra *) 0;
             bp->bo_id = otmp->o_id = next_ident(); /* svc.context.ident++ */
             otmp->where = OBJ_FREE;
+            otmp->owornmask = 0L;
             otmp->quan = (bp->bquan -= obj->quan);
             otmp->owt = 0; /* superfluous */
             bp->useup = TRUE;

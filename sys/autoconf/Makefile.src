@@ -253,7 +253,8 @@ HACKINCL = align.h amiconf.h artifact.h artilist.h attrib.h beconf.h color.h \
 	engrave.h extern.h flag.h func_tab.h \
 	global.h autoconf.h hack.h lev.h macconf.h mextra.h mfndpos.h micro.h mkroom.h \
 	monattk.h mondata.h monflag.h monst.h monsym.h obj.h objclass.h \
-	os2conf.h patchlevel.h pcconf.h permonst.h prop.h rect.h region.h rm.h \
+	objects.h os2conf.h patchlevel.h pcconf.h permonst.h prop.h rect.h \
+	region.h rm.h \
 	selvar.h sp_lev.h spell.h system.h tcap.h timeout.h tosconf.h tradstdc.h \
 	trap.h unixconf.h vision.h vmsconf.h wintty.h \
 	winX.h winprocs.h wintype.h you.h youprop.h
@@ -361,6 +362,8 @@ nh340key.o: $(srcdir)/../sys/winnt/nh340key.c
 nhraykey.o: $(srcdir)/../sys/winnt/nhraykey.c
 	$(CC) $(CFLAGS) -DBUILD_DLL -c $(srcdir)/../sys/winnt/nhraykey.c
 
+.PHONY: all lint tags clean spotless depend
+
 all:	$(GAME)
 
 #	dependencies for makedefs and its outputs, which the util
@@ -435,8 +438,16 @@ $(srcdir)/../win/gnome/gn_rip.h: $(srcdir)/../win/X11/rip.xpm
 #
 #	hack.h depends on makedefs' output, so we know makedefs will be
 #	up to date before being executed
-../include/date.h:	$(VERSOURCES) $(HACK_H)
+../include/date.h:	$(VERSOURCES) $(HACK_H) ../include/patchlevel.h
 	../util/makedefs$(EXEEXT) -v
+
+#	nhversion.h holds the stable version/sanity values that the level and
+#	dungeon compilers embed into the data files.  makedefs -V replaces it
+#	only when those values change, so its timestamp does not advance on
+#	ordinary rebuilds; that keeps the compilers (and all the data files they
+#	produce) from being reprocessed whenever any source file is recompiled.
+../include/nhversion.h:	$(VERSOURCES) $(HACK_H) ../include/patchlevel.h
+	../util/makedefs$(EXEEXT) -V
 
 
 lint:
@@ -459,7 +470,7 @@ clean:
 
 spotless: clean
 	-rm -f a.out core $(GAME) Sys* @EXTRA_UNSHARE@
-	-rm -f ../include/date.h ../include/onames.h ../include/pm.h
+	-rm -f ../include/date.h ../include/nhversion.h ../include/onames.h ../include/pm.h
 	-rm -f monstr.c ../include/vis_tab.h vis_tab.c tile.c *.moc
 	-rm -f $(srcdir)/../win/gnome/gn_rip.h
 	-rm -f ../include/filename.h
@@ -773,7 +784,7 @@ dogmove.o: $(srcdir)/dogmove.c $(HACK_H) ../include/mfndpos.h
 dokick.o: $(srcdir)/dokick.c $(HACK_H)
 dothrow.o: $(srcdir)/dothrow.c $(HACK_H)
 drawing.o: $(srcdir)/drawing.c $(HACK_H) ../include/tcap.h
-dump.o: $(srcdir)/dump.c $(HACK_H) ../include/date.h
+dump.o: $(srcdir)/dump.c $(HACK_H) ../include/nhversion.h
 dungeon.o: $(srcdir)/dungeon.c $(HACK_H) ../include/dlb.h
 eat.o: $(srcdir)/eat.c $(HACK_H)
 end.o: $(srcdir)/end.c $(HACK_H) ../include/dlb.h
@@ -821,8 +832,8 @@ nhlsel.o: $(srcdir)/nhlsel.c $(HACK_H) ../include/sp_lev.h
 nhlobj.o: $(srcdir)/nhlobj.c $(HACK_H) ../include/sp_lev.h
 o_init.o: $(srcdir)/o_init.c $(HACK_H) ../include/lev.h
 objects.o: $(srcdir)/objects.c $(CONFIG_H) ../include/obj.h \
-		../include/objclass.h ../include/prop.h ../include/skills.h \
-		../include/color.h objects.c
+		../include/objclass.h ../include/objects.h ../include/prop.h \
+		../include/skills.h ../include/color.h objects.c
 objnam.o: $(srcdir)/objnam.c $(HACK_H)
 options.o: $(srcdir)/options.c $(CONFIG_H) ../include/objclass.h \
 		../include/flag.h $(HACK_H) ../include/tcap.h
@@ -869,7 +880,7 @@ uhitm.o: $(srcdir)/uhitm.c $(HACK_H)
 unicode.o: $(srcdir)/unicode.c $(HACK_H)
 vault.o: $(srcdir)/vault.c $(HACK_H)
 version.o: $(srcdir)/version.c $(HACK_H) ../include/date.h \
-		../include/patchlevel.h
+		../include/nhversion.h ../include/patchlevel.h
 vision.o: $(srcdir)/vision.c $(HACK_H) ../include/vis_tab.h
 weapon.o: $(srcdir)/weapon.c $(HACK_H)
 were.o: $(srcdir)/were.c $(HACK_H)

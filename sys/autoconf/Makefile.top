@@ -1,6 +1,5 @@
 #	UnNetHack Makefile.
 #       @configure_input@
-#	SCCS Id: @(#)Makefile.top	3.4	1995/01/05
 
 VPATH=@srcdir@
 srcdir=@srcdir@
@@ -116,6 +115,15 @@ CHMOD = @CHMOD@
 #
 # end of configuration
 #
+
+.PHONY: all install update dofiles dofiles-dlb dofiles-nodlb check-dlb \
+	clean spotless distclean check debug_info manpages Guidebook \
+	Guidebook.txt data rumors oracles @OPTIONS_FILE@ spec_levs dungeon \
+	nhcore.lua nhlib.lua quest.lua vaults.dat tiles.bmp x11tiles beostiles \
+	UnNetHack.ad pet_mark.xbm rip.xpm mapbg.xpm nhsplash.xpm nh16.img \
+	rip.img GEM_RSC.RSC title.img release_archive dist \
+	win32_prerelease_tag win32_release $(GAME) dlb$(EXEEXT) \
+	recover$(EXEEXT)
 
 DATHELP = help hh cmdhelp history opthelp wizhelp
 
@@ -353,6 +361,7 @@ spotless:
 	( cd dat ; $(MAKE) spotless )
 	( cd doc ; $(MAKE) spotless )
 	-rm -f Makefile include/autoconf.h include/autoconf_paths.h include/win32api.h
+	-rm -f config.cache config.log config.status
 
 distclean: spotless
 check:
@@ -374,7 +383,7 @@ debug_info:
 	$(CC) --version
 	$(CC) -v
 
-RELEASEVERSION = $(shell grep VERSION_STRING include/date.h | cut -f 2 -d \")
+RELEASEVERSION = $(shell grep VERSION_STRING include/nhversion.h | cut -f 2 -d \")
 UNNETHACK_WIN32_DIR = $(DESTDIR)$(prefix)/unnethack-win32-$(RELEASEVERSION)
 UNNETHACK_RELEASE_ARCHIVE_PREFIX = unnethack-$(RELEASEVERSION)
 UNNETHACK_RELEASE_ARCHIVE = $(DESTDIR)$(prefix)/$(UNNETHACK_RELEASE_ARCHIVE_PREFIX).tar.gz

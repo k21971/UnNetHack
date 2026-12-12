@@ -238,7 +238,8 @@ enum corefuncs {
 #define SP_O_V_GREASED      12
 #define SP_O_V_BROKEN       13
 #define SP_O_V_COORD        14
-#define SP_O_V_END              15 /* end of variable parameters */
+#define SP_O_V_TKNOWN       15
+#define SP_O_V_END              16 /* end of variable parameters */
 
 
 /* When creating objects, we need to know whether
@@ -294,15 +295,15 @@ enum corefuncs {
 
 #define SP_MONST_CLASS(l) (int8_t)(l & 0xff)
 #define SP_MONST_PM(l)    ((l >> 8) & 0xffff)
-#define SP_MONST_PACK(m, c) ((( m ) << 8) + ((char)( c )))
+#define SP_MONST_PACK(m, c) (((unsigned long)( m ) << 8) + ((char)( c )))
 
 #define SP_OBJ_CLASS(l)   (int8_t)(l & 0xff)
 #define SP_OBJ_TYP(l)     ((l >> 8) & 0xffff)
-#define SP_OBJ_PACK(o, c)  ((( o ) << 8) + ((char)( c )))
+#define SP_OBJ_PACK(o, c)  (((unsigned long)( o ) << 8) + ((char)( c )))
 
 #define SP_MAPCHAR_TYP(l) (l & 0xff)
 #define SP_MAPCHAR_LIT(l) ((l >> 8) & 0xff)
-#define SP_MAPCHAR_PACK(typ, lit) ((( lit ) << 8) + ((char)( typ )))
+#define SP_MAPCHAR_PACK(typ, lit) (((unsigned long)( lit ) << 8) + ((char)( typ )))
 
 struct splev_var {
     struct splev_var *next;
@@ -433,7 +434,7 @@ typedef struct {
     int quan;
     short buried;
     short lit;
-    short eroded, locked, trapped, recharged, invis, greased, broken;
+    short eroded, locked, trapped, tknown, recharged, invis, greased, broken;
 } object;
 
 typedef struct {
