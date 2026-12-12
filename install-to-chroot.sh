@@ -21,11 +21,11 @@ COMPRESSBIN="/bin/gzip"
 NH_GIT="/home/build/UnNetHack"
 NH_BRANCH="master"
 # HACKDIR from include/config.h; aka nethack subdir inside chroot
-NHSUBDIR="unnethack-6.0.16"
+NHSUBDIR="unnethack-6.0.17"
 # VAR_PLAYGROUND from include/unixconf.h
-NH_VAR_PLAYGROUND="/unnethack-6.0.16/var"
+NH_VAR_PLAYGROUND="/unnethack-6.0.17/var"
 # nhdat location
-NHDAT_DIR="/unnethack-6.0.16"
+NHDAT_DIR="/unnethack-6.0.17"
 # END OF CONFIG
 ##############################################################################
 
@@ -50,8 +50,8 @@ set -e
 umask 022
 
 echo "Creating inprogress and userdata directories"
-mkdir -p "$NAO_CHROOT/dgldir/inprogress-un6016"
-chown "$USRGRP" "$NAO_CHROOT/dgldir/inprogress-un6016"
+mkdir -p "$NAO_CHROOT/dgldir/inprogress-un6017"
+chown "$USRGRP" "$NAO_CHROOT/dgldir/inprogress-un6017"
 mkdir -p "$NAO_CHROOT/dgldir/extrainfo-un"
 chown "$USRGRP" "$NAO_CHROOT/dgldir/extrainfo-un"
 
@@ -116,6 +116,13 @@ fi
 LIBS=`for lib in $LIBS; do echo $lib; done | sort | uniq`
 echo "Copying libraries:" $LIBS
 for lib in $LIBS; do
+  # Ubuntu 26.04+: ldd reports /usr/lib/x86_64-linux-gnu/...; the chroot
+  # keeps every library in /lib/x86_64-linux-gnu (searched first, and the
+  # only directory update-chroot-libs.sh maintains). The host's /lib is a
+  # symlink to usr/lib, so the rewritten path still works as the source.
+  case "$lib" in
+  /usr/lib/x86_64-linux-gnu/*) lib="/lib/x86_64-linux-gnu/${lib##*/}" ;;
+  esac
   mkdir -p "$NAO_CHROOT`dirname $lib`"
   if [ -f "$NAO_CHROOT$lib" ]
   then

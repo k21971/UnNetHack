@@ -1,6 +1,6 @@
 #!/bin/bash -x
 
-version="6.0.16"
+version="6.0.17"
 
 ./configure CFLAGS="-g3 -O0 -Wno-format-overflow" \
 --with-compression=gzip \
