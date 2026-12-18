@@ -120,6 +120,12 @@ mapglyph(int glyph, glyph_t *ochar, int *ocolor, unsigned int *ospecial, coordxy
         glyph = glyph_at(x, y);
     }
 
+    /* Map anything out of range to a valid glyph.
+       (NO_GLYPH is MAX_GLYPH, which is itself out of range.) */
+    if (glyph >= MAX_GLYPH) {
+        glyph = GLYPH_UNEXPLORED;
+    }
+
     /*
      *  Map the glyph back to a character and color.
      *
@@ -437,16 +443,20 @@ encglyph(int glyph)
 }
 
 char *
-decode_mixed(char *buf, const char *str)
+decode_mixed(char *buf, size_t bufsz, const char *str)
 {
     static const char hex[] = "00112233445566778899aAbBcCdDeEfF";
     char *put = buf;
 
+    if (bufsz == 0) {
+        return buf;
+    }
     if (!str) {
-        return strcpy(buf, "");
+        *buf = '\0';
+        return buf;
     }
 
-    while (*str) {
+    while (*str && (size_t) (put - buf) < (bufsz - 1)) {
         if (*str == '\\') {
             glyph_t ch = 0;
             int rndchk, dcount, gv, oc = 0;
@@ -472,6 +482,13 @@ decode_mixed(char *buf, const char *str)
                         } else {
                             break;
                         }
+                    }
+                    /* If the glyph is outside the valid range, treat
+                       the sequence as ordinary text, the same as a
+                       wrong key. */
+                    if (gv < 0 || gv >= MAX_GLYPH) {
+                        str = save_str;
+                        break;
                     }
                     mapglyph(gv, &ch, &oc, &os, 0, 0, 0);
                     *put++ = ch;
@@ -543,7 +560,7 @@ genl_putmixed(winid window, int attr, const char *str)
     char buf[BUFSZ];
 
     /* now send it to the normal putstr */
-    putstr(window, attr, decode_mixed(buf, str));
+    putstr(window, attr, decode_mixed(buf, sizeof buf, str));
 }
 
 /*mapglyph.c*/
